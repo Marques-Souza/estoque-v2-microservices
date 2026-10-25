@@ -36,4 +36,10 @@ public class SupplierService {
         return supplierMapper.toResponse(saved);
     }
 
+    @Transactional(readOnly = true)
+    public SupplierResponseDto findById(UUID id){
+        Supplier supplier = supplierRepository.findById(id)
+                .orElseThrow(() -> new SupplierNotFoundException("Supplier not found."));
+        return supplierMapper.toResponse(supplier);
+    }
 }
