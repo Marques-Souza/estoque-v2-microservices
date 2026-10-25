@@ -14,7 +14,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -102,6 +106,37 @@ public class ClientServiceTest {
         when(clientRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThrows(ClientNotFoundException.class, () -> clientService.findById(id));
+    }
+
+    // ---------- FIND ALL ----------
+
+    @Test
+    void shouldReturnAllClientsWithPagination(){
+        PageRequest pageable = PageRequest.of(0, 10);
+        Page<Client> clients = new PageImpl<>(List.of(client), pageable, 1);
+        when(clientRepository.findAll(pageable)).thenReturn(clients);
+        when(clientMapper.toResponse(client)).thenReturn(responseDto);
+
+        Page<ClientResponseDto> result = clientService.findAll(null, pageable);
+
+        assertEquals(List.of(responseDto), result.getContent());
+        assertEquals(1, result.getTotalElements());
+        verify(clientRepository).findAll(pageable);
+    }
+
+    @Test
+    void shouldReturnMatchingClientsWithPagination(){
+        String search = "São Matheus";
+        PageRequest pageable = PageRequest.of(0, 10);
+        Page<Client> clients = new PageImpl<>(List.of(client), pageable, 1);
+        when(clientRepository.findBySearch(search, pageable)).thenReturn(clients);
+        when(clientMapper.toResponse(client)).thenReturn(responseDto);
+
+        Page<ClientResponseDto> result = clientService.findAll(search, pageable);
+
+        assertEquals(List.of(responseDto), result.getContent());
+        assertEquals(1, result.getTotalElements());
+        verify(clientRepository).findBySearch(search, pageable);
     }
 
     // ---------- UPDATE ----------
