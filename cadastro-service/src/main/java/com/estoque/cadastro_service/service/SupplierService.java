@@ -1,6 +1,7 @@
 package com.estoque.cadastro_service.service;
 
 import com.estoque.cadastro_service.dto.SupplierRequestDto;
+import com.estoque.cadastro_service.dto.SupplierRequestUpdateDto;
 import com.estoque.cadastro_service.dto.SupplierResponseDto;
 import com.estoque.cadastro_service.exception.ClientNotFoundException;
 import com.estoque.cadastro_service.exception.SupplierAlreadyExistsException;
@@ -54,5 +55,14 @@ public class SupplierService {
         }
 
         return  suppliers.map(supplierMapper::toResponse);
+    }
+
+    @Transactional
+    public SupplierResponseDto update (UUID id, SupplierRequestUpdateDto dto){
+        Supplier supplier = supplierRepository.findById(id)
+                .orElseThrow(() -> new SupplierNotFoundException("Supplier not found."));
+        supplierMapper.updateEntity(dto, supplier);
+        Supplier saved = supplierRepository.save(supplier);
+        return supplierMapper.toResponse(saved);
     }
 }

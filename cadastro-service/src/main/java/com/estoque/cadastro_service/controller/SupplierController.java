@@ -2,6 +2,7 @@ package com.estoque.cadastro_service.controller;
 
 import com.estoque.cadastro_service.dto.ClientResponseDto;
 import com.estoque.cadastro_service.dto.SupplierRequestDto;
+import com.estoque.cadastro_service.dto.SupplierRequestUpdateDto;
 import com.estoque.cadastro_service.dto.SupplierResponseDto;
 import com.estoque.cadastro_service.service.SupplierService;
 import jakarta.validation.Valid;
@@ -39,6 +40,12 @@ public class SupplierController {
             @RequestHeader(value = "search", required = false) String search,
             @PageableDefault(page = 0, size = 10, sort = "name") Pageable pageable){
         Page<SupplierResponseDto> response = supplierService.findAll(search, pageable);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<SupplierResponseDto> update(@PathVariable UUID id, @RequestBody SupplierRequestUpdateDto dto){
+        SupplierResponseDto response = supplierService.update(id, dto);
         return ResponseEntity.ok(response);
     }
 }
