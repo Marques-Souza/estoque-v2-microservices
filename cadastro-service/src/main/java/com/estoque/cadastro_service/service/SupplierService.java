@@ -9,6 +9,8 @@ import com.estoque.cadastro_service.mapper.SupplierMapper;
 import com.estoque.cadastro_service.model.Supplier;
 import com.estoque.cadastro_service.repository.SupplierRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,5 +43,16 @@ public class SupplierService {
         Supplier supplier = supplierRepository.findById(id)
                 .orElseThrow(() -> new SupplierNotFoundException("Supplier not found."));
         return supplierMapper.toResponse(supplier);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SupplierResponseDto> findAll(String search, Pageable pageable){
+        Page<Supplier> suppliers = supplierRepository.findAll(pageable);
+
+        if (search != null && !search.isBlank()){
+            suppliers = supplierRepository.findBySearch(search, pageable);
+        }
+
+        return  suppliers.map(supplierMapper::toResponse);
     }
 }
