@@ -23,8 +23,12 @@ public class Product {
     @Column(name = "code", nullable = false, length = 50, unique = true)
     private String code;
 
-    @Column(name = "image_url", nullable = false,precision = 10, scale = 2)
+    @Column(name = "unit_price", nullable = false,precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
+    @Column(name = "image_url", nullable = false)
     private String imageUrl;
+
+    @Column(name = "image_public_id", nullable = false, length = 255)
+    private String imagePublicId;
 }

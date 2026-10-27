@@ -11,6 +11,7 @@ public interface ProductMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "imageUrl", ignore = true)
+    @Mapping(target = "imagePublicId", ignore = true)
     Product toEntity(ProductRequestDto dto);
 
     ProductResponseDto toResponse(Product product);
@@ -18,6 +19,7 @@ public interface ProductMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "imageUrl", ignore = true)
+    @Mapping(target = "imagePublicId", ignore = true)
     void updateEntity(ProductRequestUpdateDto dto, @MappingTarget Product product);
 
 }
