@@ -23,7 +23,7 @@ public class Product {
     @Column(name = "code", nullable = false, length = 50, unique = true)
     private String code;
 
-    @Column(name = "image_url", nullable = false, length = 250)
+    @Column(name = "image_url", nullable = false,precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
     private String imageUrl;
