@@ -56,5 +56,22 @@ public class GlobalExceptionHandler {
         problem.setTitle("Supplier not found.");
         return problem;
     }
+
+    @ExceptionHandler(ProductAlreadyExistsException.class)
+    public ProblemDetail handlerAlreadyExists(ProductAlreadyExistsException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Supplier already exists.");
+        return problem;
+    }
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ProblemDetail handlerNotFound(ProductNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Supplier not found.");
+        return problem;
+    }
+
 }
 
