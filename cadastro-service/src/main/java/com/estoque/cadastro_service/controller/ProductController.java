@@ -6,12 +6,17 @@ import com.estoque.cadastro_service.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
+import java.util.UUID;
+
 @RequiredArgsConstructor
 @RequestMapping("/products")
 public class ProductController {
@@ -26,3 +31,17 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductResponseDto> findById(@PathVariable UUID id){
+        ProductResponseDto response = productService.findById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<ProductResponseDto>> findAll(
+            @RequestParam(required = false) String search,
+            @PageableDefault(page = 0, size = 10, sort = "name") Pageable pageable){
+        Page<ProductResponseDto> response = productService.findAll(search, pageable);
+        return ResponseEntity.ok(response);
+    }

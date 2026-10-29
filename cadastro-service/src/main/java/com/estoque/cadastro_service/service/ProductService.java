@@ -48,4 +48,20 @@ public class ProductService {
         return productMapper.toResponse(saved);
     }
 
+    @Transactional(readOnly = true)
+    public ProductResponseDto findById(UUID id){
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found."));
+        return productMapper.toResponse(product);
+    }
+
+    public Page<ProductResponseDto> findAll(String search, Pageable pageable){
+        Page<Product> products;
+        if (search != null && !search.isBlank()){
+            products = productRepository.findBySearch(search, pageable);
+        }else {
+            products = productRepository.findByActiveTrueAndCategoryActiveTrue(pageable);
+        }
+        return products.map(productMapper::toResponse);
+    }
 }
