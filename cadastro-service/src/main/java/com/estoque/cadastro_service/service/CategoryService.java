@@ -9,6 +9,8 @@ import com.estoque.cadastro_service.mapper.CategoryMapper;
 import com.estoque.cadastro_service.model.Category;
 import com.estoque.cadastro_service.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,7 +45,16 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ClientNotFoundException("Category not found."));
         return categoryMapper.toResponse(category);
+    }
 
-
+    @Transactional(readOnly = true)
+    public Page<CategoryResponseDto> findAll(String search, Pageable pageable){
+        Page<Category> categories;
+        if (search != null && !search.isBlank()){
+            categories = categoryRepository.findBySearch(search, pageable);
+        }else {
+            categories = categoryRepository.findAllByActiveTrue(pageable);
+        }
+        return categories.map(categoryMapper::toResponse);
     }
 }
