@@ -1,10 +1,11 @@
 package com.estoque.cadastro_service.service;
 
 import com.estoque.cadastro_service.dto.CategoryRequestDto;
+import com.estoque.cadastro_service.dto.CategoryRequestUpdateDto;
 import com.estoque.cadastro_service.dto.CategoryResponseDto;
 import com.estoque.cadastro_service.dto.ImageUploadResult;
 import com.estoque.cadastro_service.exception.CategoryAlreadyExistsException;
-import com.estoque.cadastro_service.exception.ClientNotFoundException;
+import com.estoque.cadastro_service.exception.CategoryNotFoundException;
 import com.estoque.cadastro_service.mapper.CategoryMapper;
 import com.estoque.cadastro_service.model.Category;
 import com.estoque.cadastro_service.repository.CategoryRepository;
@@ -43,7 +44,7 @@ public class CategoryService {
     @Transactional(readOnly = true)
     public CategoryResponseDto findById(UUID id){
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ClientNotFoundException("Category not found."));
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found."));
         return categoryMapper.toResponse(category);
     }
 
@@ -56,5 +57,29 @@ public class CategoryService {
             categories = categoryRepository.findAllByActiveTrue(pageable);
         }
         return categories.map(categoryMapper::toResponse);
+    }
+
+    @Transactional
+    public CategoryResponseDto update (UUID id, CategoryRequestUpdateDto dto, MultipartFile file){
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found."));
+        if (dto.name() != null && categoryRepository.existsByNameAndIdNot(dto.name(), id)){
+            throw new CategoryAlreadyExistsException("Category already registered.");
+        }
+        categoryMapper.updateEntity(dto, category);
+
+        String oldImagePublicId = null;
+        if (file != null && !file.isEmpty()) {
+            oldImagePublicId = category.getImagePublicId();
+
+            ImageUploadResult image = imageService.store(file, "categories");
+            category.setImageUrl(image.url());
+            category.setImagePublicId(image.publicId());
+        }
+        Category saved = categoryRepository.save(category);
+        if (oldImagePublicId != null){
+            imageService.delete(oldImagePublicId);
+        }
+        return categoryMapper.toResponse(saved);
     }
 }

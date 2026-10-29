@@ -1,6 +1,7 @@
 package com.estoque.cadastro_service.controller;
 
 import com.estoque.cadastro_service.dto.CategoryRequestDto;
+import com.estoque.cadastro_service.dto.CategoryRequestUpdateDto;
 import com.estoque.cadastro_service.dto.CategoryResponseDto;
 import com.estoque.cadastro_service.service.CategoryService;
 import jakarta.validation.Valid;
@@ -42,6 +43,16 @@ public class CategoryController {
             @RequestParam(required = false) String search,
             @PageableDefault(page = 0, size = 10, sort = "name") Pageable pageable){
         Page<CategoryResponseDto> response = categoryService.findAll(search, pageable);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CategoryResponseDto> update(
+            @PathVariable UUID id,
+            @Valid @ModelAttribute CategoryRequestUpdateDto dto,
+            @RequestPart(value = "file", required = false) MultipartFile file
+            ){
+        CategoryResponseDto response = categoryService.update(id, dto, file);
         return ResponseEntity.ok(response);
     }
 
