@@ -56,4 +56,10 @@ public class CategoryController {
         return ResponseEntity.ok(response);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<CategoryResponseDto> delete(@PathVariable UUID id){
+        categoryService.delete(id);
+        return ResponseEntity.ok().build();
+    }
+
 }

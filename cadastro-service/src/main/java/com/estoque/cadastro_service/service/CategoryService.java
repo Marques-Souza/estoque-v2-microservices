@@ -82,4 +82,12 @@ public class CategoryService {
         }
         return categoryMapper.toResponse(saved);
     }
+
+    @Transactional
+    public void delete(UUID id){
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found."));
+        category.setActive(false);
+        categoryRepository.save(category);
+    }
 }
