@@ -101,5 +101,21 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(CategoryAlreadyExistsException.class)
+    public ProblemDetail handlerAlreadyExists(CategoryAlreadyExistsException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Category already exists.");
+        return problem;
+    }
+
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ProblemDetail handlerNotFound(CategoryNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Category not found.");
+        return problem;
+    }
+
 }
 
