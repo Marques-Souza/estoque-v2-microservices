@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/categories")
 @RequiredArgsConstructor
@@ -24,6 +26,12 @@ public class CategoryController {
             @RequestPart("file") MultipartFile file){
         CategoryResponseDto response = categoryService.create(dto, file);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CategoryResponseDto> findById(@PathVariable UUID id){
+        CategoryResponseDto response = categoryService.findById(id);
+        return ResponseEntity.ok(response);
     }
 
 }

@@ -4,6 +4,7 @@ import com.estoque.cadastro_service.dto.CategoryRequestDto;
 import com.estoque.cadastro_service.dto.CategoryResponseDto;
 import com.estoque.cadastro_service.dto.ImageUploadResult;
 import com.estoque.cadastro_service.exception.CategoryAlreadyExistsException;
+import com.estoque.cadastro_service.exception.ClientNotFoundException;
 import com.estoque.cadastro_service.mapper.CategoryMapper;
 import com.estoque.cadastro_service.model.Category;
 import com.estoque.cadastro_service.repository.CategoryRepository;
@@ -11,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +34,16 @@ public class CategoryService {
         ImageUploadResult image = imageService.store(file, "categories");
         category.setImageUrl(image.url());
         category.setImagePublicId(image.publicId());
-        category.setActive(true);
+        Category saved = categoryRepository.save(category);
+        return categoryMapper.toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public CategoryResponseDto findById(UUID id){
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException("Category not found."));
         return categoryMapper.toResponse(category);
+
+
     }
 }
