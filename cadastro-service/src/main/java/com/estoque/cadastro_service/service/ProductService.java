@@ -26,7 +26,7 @@ public class ProductService {
             throw new ProductAlreadyExistsException("Product code already registered.");
         }
         Product product = productMapper.toEntity(dto);
-        ImageUploadResult image = imageService.store(file);
+        ImageUploadResult image = imageService.store(file, "products");
         product.setImageUrl(image.url());
         product.setImagePublicId(image.publicId());
 

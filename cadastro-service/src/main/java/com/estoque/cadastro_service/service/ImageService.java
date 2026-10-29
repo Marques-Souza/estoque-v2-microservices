@@ -24,7 +24,7 @@ public class ImageService {
 
     private final Cloudinary cloudinary;
 
-    public ImageUploadResult store(MultipartFile file){
+    public ImageUploadResult store(MultipartFile file, String folder){
         if (file == null || file.isEmpty()){
             throw new InvalidImageException("Image is required");
         }
@@ -37,7 +37,7 @@ public class ImageService {
         try {
             Map<?, ?> result = cloudinary.uploader().upload(
                     file.getBytes(),
-                    ObjectUtils.asMap("folder", "products", "resource_type", "image"));
+                    ObjectUtils.asMap("folder", folder, "resource_type", "image"));
             return new ImageUploadResult(
                     (String) result.get("secure_url"),
                     (String) result.get("public_id"));
