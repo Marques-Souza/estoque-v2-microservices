@@ -10,7 +10,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Table(name = "categories")
-public class Categories {
+public class Category {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -21,6 +21,9 @@ public class Categories {
 
     @Column(name = "description", nullable = false, length = 500)
     private String description;
+
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
 
     @Column(name = "image_url", nullable = false)
     private String imageUrl;
