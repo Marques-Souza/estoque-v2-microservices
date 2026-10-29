@@ -64,4 +64,48 @@ public class ProductService {
         }
         return products.map(productMapper::toResponse);
     }
+
+
+
+    @Transactional
+    public ProductResponseDto update(UUID id, ProductRequestUpdateDto dto, MultipartFile file){
+        Product product = productRepository.findById(id)
+                .filter(Product::isActive)
+                .orElseThrow(() -> new ProductNotFoundException("Active product not found."));
+
+        productMapper.updateEntity(dto, product);
+
+       if (dto.categoryId() != null){
+           Category category = categoryRepository.findById(dto.categoryId())
+                   .filter(Category::isActive)
+                   .orElseThrow(() -> new CategoryNotFoundException("Active category not found."));
+           product.setCategory(category);
+       }
+        String oldImagePublicId = null;
+        if (file != null && !file.isEmpty()) {
+            oldImagePublicId = product.getImagePublicId();
+
+            ImageUploadResult image = imageService.store(file, "products");
+            product.setImageUrl(image.url());
+            product.setImagePublicId(image.publicId());
+        }
+
+        Product saved = productRepository.save(product);
+
+        if (oldImagePublicId != null) {
+            imageService.delete(oldImagePublicId);
+        }
+
+        return productMapper.toResponse(saved);
+    }
+
+
+    @Transactional
+    public void delete(UUID id){
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found."));
+        product.setActive(false);
+        productRepository.save(product);
+    }
+
 }
