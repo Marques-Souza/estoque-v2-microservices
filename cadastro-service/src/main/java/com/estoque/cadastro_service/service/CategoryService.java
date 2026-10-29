@@ -2,10 +2,15 @@ package com.estoque.cadastro_service.service;
 
 import com.estoque.cadastro_service.dto.CategoryRequestDto;
 import com.estoque.cadastro_service.dto.CategoryResponseDto;
+import com.estoque.cadastro_service.dto.ImageUploadResult;
+import com.estoque.cadastro_service.exception.CategoryAlreadyExistsException;
 import com.estoque.cadastro_service.mapper.CategoryMapper;
+import com.estoque.cadastro_service.model.Category;
 import com.estoque.cadastro_service.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -16,4 +21,17 @@ public class CategoryService {
     private final ImageService imageService;
 
 
+    @Transactional
+    public CategoryResponseDto create (CategoryRequestDto dto, MultipartFile file){
+       if (categoryRepository.existsByName(dto.name())){
+           throw new CategoryAlreadyExistsException("Category already registered.");
+       }
+
+        Category category = categoryMapper.toEntity(dto);
+        ImageUploadResult image = imageService.store(file, "categories");
+        category.setImageUrl(image.url());
+        category.setImagePublicId(image.publicId());
+        category.setActive(true);
+        return categoryMapper.toResponse(category);
+    }
 }

@@ -7,7 +7,6 @@ public record CategoryResponseDto(
         String name,
         String description,
         boolean active,
-        String imageUrl,
-        String imagePublicId
+        String imageUrl
 ) {
 }

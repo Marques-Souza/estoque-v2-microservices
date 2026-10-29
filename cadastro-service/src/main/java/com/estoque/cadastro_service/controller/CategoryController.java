@@ -1,9 +1,15 @@
 package com.estoque.cadastro_service.controller;
 
+import com.estoque.cadastro_service.dto.CategoryRequestDto;
+import com.estoque.cadastro_service.dto.CategoryResponseDto;
 import com.estoque.cadastro_service.service.CategoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/categories")
@@ -12,5 +18,12 @@ public class CategoryController {
 
     private final CategoryService categoryService;
 
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CategoryResponseDto> create(
+            @ModelAttribute @Valid CategoryRequestDto dto,
+            @RequestPart("file") MultipartFile file){
+        CategoryResponseDto response = categoryService.create(dto, file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
 
 }
