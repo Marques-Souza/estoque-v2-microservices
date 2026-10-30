@@ -5,6 +5,7 @@ import com.estoque.cadastro_service.dto.ProductRequestDto;
 import com.estoque.cadastro_service.dto.ProductRequestUpdateDto;
 import com.estoque.cadastro_service.dto.ProductResponseDto;
 import com.estoque.cadastro_service.dto.summary.CategorySummaryDto;
+import com.estoque.cadastro_service.exception.CategoryInactiveException;
 import com.estoque.cadastro_service.exception.CategoryNotFoundException;
 import com.estoque.cadastro_service.exception.ProductAlreadyExistsException;
 import com.estoque.cadastro_service.exception.ProductNotFoundException;
@@ -33,6 +34,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -274,14 +276,14 @@ public class ProductServiceTest {
     @Test
     void shouldUpdateProductWithoutReplacingImageWhenFileIsMissing() {
         when(productRepository.findById(id)).thenReturn(Optional.of(product));
-        when(productRepository.save(product)).thenReturn(product);
+        when(productRepository.saveAndFlush(product)).thenReturn(product);
         when(productMapper.toResponse(product)).thenReturn(responseDto);
 
         ProductResponseDto result = productService.update(id, updateDto, null);
 
         assertEquals(responseDto, result);
         verify(productMapper).updateEntity(updateDto, product);
-        verify(productRepository).save(product);
+        verify(productRepository).saveAndFlush(product);
         verify(imageService, never()).store(any(), anyString());
         verify(imageService, never()).delete(anyString());
     }
@@ -296,7 +298,7 @@ public class ProductServiceTest {
         ProductRequestUpdateDto updateWithCategory = new ProductRequestUpdateDto(null, null, null, newCategoryId);
         when(productRepository.findById(id)).thenReturn(Optional.of(product));
         when(categoryRepository.findById(newCategoryId)).thenReturn(Optional.of(newCategory));
-        when(productRepository.save(product)).thenReturn(product);
+        when(productRepository.saveAndFlush(product)).thenReturn(product);
         when(productMapper.toResponse(product)).thenReturn(responseDto);
 
         productService.update(id, updateWithCategory, null);
@@ -313,7 +315,7 @@ public class ProductServiceTest {
         );
         when(productRepository.findById(id)).thenReturn(Optional.of(product));
         when(imageService.store(file, "products")).thenReturn(image);
-        when(productRepository.save(product)).thenReturn(product);
+        when(productRepository.saveAndFlush(product)).thenReturn(product);
         when(productMapper.toResponse(product)).thenReturn(responseDto);
 
         productService.update(id, updateDto, file);
@@ -341,5 +343,43 @@ public class ProductServiceTest {
 
         assertThrows(ProductNotFoundException.class, () -> productService.delete(id));
         verify(productRepository, never()).save(any());
+    }
+
+    // ---------- REACTIVATE ----------
+
+    @Test
+    void shouldReactivateProductWhenIdExistsAndCategoryIsActive() {
+        product.setActive(false);
+        when(productRepository.findById(id)).thenReturn(Optional.of(product));
+        when(productRepository.save(product)).thenReturn(product);
+        when(productMapper.toResponse(product)).thenReturn(responseDto);
+
+        ProductResponseDto result = productService.reactivate(id);
+
+        assertEquals(responseDto, result);
+        assertTrue(product.isActive());
+        verify(productRepository).save(product);
+        verify(productMapper).toResponse(product);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenReactivatingNonexistentProduct() {
+        when(productRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(ProductNotFoundException.class, () -> productService.reactivate(id));
+        verify(productRepository, never()).save(any());
+        verify(productMapper, never()).toResponse(any());
+    }
+
+    @Test
+    void shouldThrowWhenReactivatingProductWithInactiveCategory() {
+        product.setActive(false);
+        category.setActive(false);
+        when(productRepository.findById(id)).thenReturn(Optional.of(product));
+
+        assertThrows(CategoryInactiveException.class, () -> productService.reactivate(id));
+        assertFalse(product.isActive());
+        verify(productRepository, never()).save(any());
+        verify(productMapper, never()).toResponse(any());
     }
 }

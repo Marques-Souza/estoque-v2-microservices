@@ -76,7 +76,7 @@ public class CategoryService {
             category.setImageUrl(image.url());
             category.setImagePublicId(image.publicId());
         }
-        Category saved = categoryRepository.save(category);
+        Category saved = categoryRepository.saveAndFlush(category);
         if (oldImagePublicId != null){
             imageService.delete(oldImagePublicId);
         }
