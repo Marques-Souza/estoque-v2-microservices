@@ -11,5 +11,18 @@ services:
     volumes:
       - cadastro-data:/var/lib/postgresql/data
 
+  postgres-estoque:
+    image: postgres:17
+    container_name: postgres-estoque
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_DB: estoque_db
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - estoque-data:/var/lib/postgresql/data
+
 volumes:
   cadastro-data:
+  estoque-data:
