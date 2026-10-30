@@ -1,8 +1,11 @@
 package com.estoque.cadastro_service.dto;
 
+import com.estoque.cadastro_service.model.Category;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.UUID;
 
 public record SupplierRequestDto(
         @NotBlank(message = "Name is required")
