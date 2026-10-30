@@ -90,4 +90,13 @@ public class CategoryService {
         category.setActive(false);
         categoryRepository.save(category);
     }
+
+    @Transactional
+    public CategoryResponseDto reactivate(UUID id){
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found."));
+        category.setActive(true);
+        Category saved = categoryRepository.save(category);
+        return categoryMapper.toResponse(saved);
+    }
 }

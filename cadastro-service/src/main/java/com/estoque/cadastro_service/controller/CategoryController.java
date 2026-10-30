@@ -62,4 +62,10 @@ public class CategoryController {
         return ResponseEntity.ok().build();
     }
 
+    @PatchMapping("/{id}/reactivate")
+    public ResponseEntity<CategoryResponseDto> reactivate(@PathVariable UUID id){
+        CategoryResponseDto response = categoryService.reactivate(id);
+        return ResponseEntity.ok(response);
+    }
+
 }
