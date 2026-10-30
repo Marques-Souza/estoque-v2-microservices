@@ -55,6 +55,7 @@ public class ProductService {
         return productMapper.toResponse(product);
     }
 
+    @Transactional(readOnly = true)
     public Page<ProductResponseDto> findAll(String search, Pageable pageable){
         Page<Product> products;
         if (search != null && !search.isBlank()){
@@ -73,7 +74,11 @@ public class ProductService {
                 .filter(Product::isActive)
                 .orElseThrow(() -> new ProductNotFoundException("Active product not found."));
 
+        if (dto.code() != null && productRepository.existsByCodeAndIdNot(dto.code(), id)){
+            throw new ProductAlreadyExistsException("Product code already registered.");
+        }
         productMapper.updateEntity(dto, product);
+
 
        if (dto.categoryId() != null){
            Category category = categoryRepository.findById(dto.categoryId())
@@ -90,7 +95,7 @@ public class ProductService {
             product.setImagePublicId(image.publicId());
         }
 
-        Product saved = productRepository.save(product);
+        Product saved = productRepository.saveAndFlush(product);
 
         if (oldImagePublicId != null) {
             imageService.delete(oldImagePublicId);

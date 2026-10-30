@@ -6,6 +6,7 @@ import com.estoque.cadastro_service.dto.ImageUploadResult;
 import com.estoque.cadastro_service.exception.ImageStorageException;
 import com.estoque.cadastro_service.exception.InvalidImageException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,6 +16,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ImageService {
 
     private static final Set<String> ALLOWED_TYPES = Set.of(
@@ -51,7 +53,7 @@ public class ImageService {
             cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
 
         }catch (Exception ex){
-            throw new ImageStorageException("Could not delete image", ex);
+            log.warn("Could not delete image", ex);
         }
     }
 }
