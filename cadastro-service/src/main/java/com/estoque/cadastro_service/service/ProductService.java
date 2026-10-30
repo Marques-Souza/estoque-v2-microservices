@@ -4,6 +4,7 @@ import com.estoque.cadastro_service.dto.ImageUploadResult;
 import com.estoque.cadastro_service.dto.ProductRequestDto;
 import com.estoque.cadastro_service.dto.ProductRequestUpdateDto;
 import com.estoque.cadastro_service.dto.ProductResponseDto;
+import com.estoque.cadastro_service.exception.CategoryInactiveException;
 import com.estoque.cadastro_service.exception.CategoryNotFoundException;
 import com.estoque.cadastro_service.exception.ProductAlreadyExistsException;
 import com.estoque.cadastro_service.exception.ProductNotFoundException;
@@ -111,6 +112,18 @@ public class ProductService {
                 .orElseThrow(() -> new ProductNotFoundException("Product not found."));
         product.setActive(false);
         productRepository.save(product);
+    }
+
+    @Transactional
+    public ProductResponseDto reactivate(UUID id){
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found."));
+        if (!product.getCategory().isActive()){
+            throw new CategoryInactiveException("Category is inactive.");
+        }
+        product.setActive(true);
+        Product saved = productRepository.save(product);
+        return productMapper.toResponse(saved);
     }
 
 }

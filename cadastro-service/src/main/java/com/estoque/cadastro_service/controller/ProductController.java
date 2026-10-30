@@ -60,4 +60,10 @@ public class ProductController {
         productService.delete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
+    @PutMapping("/{id}/reactivate")
+    public ResponseEntity<ProductResponseDto> reactivate(@PathVariable UUID id){
+        ProductResponseDto response = productService.reactivate(id);
+        return ResponseEntity.ok(response);
+    }
 }

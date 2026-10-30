@@ -109,6 +109,14 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(CategoryInactiveException.class)
+    public ProblemDetail handlerAlreadyExists(CategoryInactiveException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Category already exists.");
+        return problem;
+    }
+
     @ExceptionHandler(CategoryNotFoundException.class)
     public ProblemDetail handlerNotFound(CategoryNotFoundException ex){
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(

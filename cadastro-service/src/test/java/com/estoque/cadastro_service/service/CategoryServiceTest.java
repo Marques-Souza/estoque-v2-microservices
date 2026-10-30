@@ -246,4 +246,30 @@ public class CategoryServiceTest {
         assertThrows(CategoryNotFoundException.class, () -> categoryService.delete(id));
         verify(categoryRepository, never()).save(any());
     }
+
+    // ---------- REACTIVATE ----------
+
+    @Test
+    void shouldReactivateCategoryWhenIdExists() {
+        category.setActive(false);
+        when(categoryRepository.findById(id)).thenReturn(Optional.of(category));
+        when(categoryRepository.save(category)).thenReturn(category);
+        when(categoryMapper.toResponse(category)).thenReturn(responseDto);
+
+        CategoryResponseDto result = categoryService.reactivate(id);
+
+        assertEquals(responseDto, result);
+        assertTrue(category.isActive());
+        verify(categoryRepository).save(category);
+        verify(categoryMapper).toResponse(category);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenReactivatingNonexistentCategory() {
+        when(categoryRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(CategoryNotFoundException.class, () -> categoryService.reactivate(id));
+        verify(categoryRepository, never()).save(any());
+        verify(categoryMapper, never()).toResponse(any());
+    }
 }
