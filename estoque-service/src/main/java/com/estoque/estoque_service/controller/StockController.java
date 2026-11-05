@@ -56,4 +56,17 @@ public class StockController {
         return ResponseEntity.ok(response);
     }
 
+
+    @GetMapping("/low-stock")
+    public ResponseEntity<Page<StockResponseDto>> findLowStock(
+            @PageableDefault(
+                    page = 0,
+                    size = 10,
+                    sort = "quantity",
+                    direction = Sort.Direction.ASC) Pageable pageable){
+
+        Page<StockResponseDto> response = stockService.findLowStock(pageable);
+        return ResponseEntity.ok(response);
+    }
+
 }
