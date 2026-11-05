@@ -1,6 +1,6 @@
 package com.estoque.estoque_service.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import com.estoque.estoque_service.enums.MovementType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -10,6 +10,9 @@ public record StockMovementRequestDto(
 
         @NotNull(message = "Product id is required")
         UUID productId,
+
+        @NotNull(message = "Movement type is required")
+        MovementType type,
 
         @NotNull(message = "Quantity is required")
         @Positive(message = "Quantity must be greater then zero")
