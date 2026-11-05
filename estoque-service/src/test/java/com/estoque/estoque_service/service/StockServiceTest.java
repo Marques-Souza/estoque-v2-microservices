@@ -3,6 +3,7 @@ package com.estoque.estoque_service.service;
 import com.estoque.estoque_service.dto.StockMovementRequestDto;
 import com.estoque.estoque_service.dto.StockMovementResponseDto;
 import com.estoque.estoque_service.dto.StockResponseDto;
+import com.estoque.estoque_service.dto.MinimumStockRequestDto;
 import com.estoque.estoque_service.enums.MovementType;
 import com.estoque.estoque_service.exception.InsufficientStockException;
 import com.estoque.estoque_service.exception.InvalidStockMovementException;
@@ -238,5 +239,50 @@ public class StockServiceTest {
         assertEquals(List.of(stockResponseDto), result.getContent());
         assertEquals(1, result.getTotalElements());
         verify(stockRepository).findAll(pageable);
+    }
+
+    @Test
+    void shouldReturnLowStocksWithPagination() {
+        PageRequest pageable = PageRequest.of(0, 10);
+        Page<Stock> stocks = new PageImpl<>(List.of(stock), pageable, 1);
+        when(stockRepository.findLowStock(pageable)).thenReturn(stocks);
+        when(stockMapper.toResponse(stock)).thenReturn(stockResponseDto);
+
+        Page<StockResponseDto> result = stockService.findLowStock(pageable);
+
+        assertEquals(List.of(stockResponseDto), result.getContent());
+        assertEquals(1, result.getTotalElements());
+        verify(stockRepository).findLowStock(pageable);
+    }
+
+    @Test
+    void shouldUpdateMinimumStockWhenProductHasStock() {
+        MinimumStockRequestDto requestDto = new MinimumStockRequestDto(5);
+        StockResponseDto updatedResponseDto = new StockResponseDto(
+                stock.getId(),
+                productId,
+                10,
+                5
+        );
+        when(stockRepository.findByProductId(productId)).thenReturn(Optional.of(stock));
+        when(stockRepository.save(stock)).thenReturn(stock);
+        when(stockMapper.toResponse(stock)).thenReturn(updatedResponseDto);
+
+        StockResponseDto result = stockService.updateMinimumStock(productId, requestDto);
+
+        assertEquals(5, stock.getMinimumStock());
+        assertEquals(updatedResponseDto, result);
+        verify(stockRepository).save(stock);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenUpdatingMinimumStockForMissingProduct() {
+        MinimumStockRequestDto requestDto = new MinimumStockRequestDto(5);
+        when(stockRepository.findByProductId(productId)).thenReturn(Optional.empty());
+
+        assertThrows(StockNotFoundException.class,
+                () -> stockService.updateMinimumStock(productId, requestDto));
+
+        verify(stockRepository, never()).save(any());
     }
 }
