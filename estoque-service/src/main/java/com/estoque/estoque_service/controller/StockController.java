@@ -69,4 +69,11 @@ public class StockController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping
+    public ResponseEntity<Page<StockResponseDto>> findAll(
+            @PageableDefault(page = 0, size = 10) Pageable pageable){
+        Page<StockResponseDto> response = stockService.findAll(pageable);
+        return ResponseEntity.ok(response);
+    }
+
 }

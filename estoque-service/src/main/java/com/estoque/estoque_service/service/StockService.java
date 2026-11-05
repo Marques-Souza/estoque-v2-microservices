@@ -90,4 +90,11 @@ public class StockService {
         return stockRepository.findLowStock(pageable)
                 .map(stockMapper::toResponse);
     }
+
+
+    @Transactional(readOnly = true)
+    public Page<StockResponseDto> findAll(Pageable pageable){
+        return stockRepository.findAll(pageable)
+                .map(stockMapper::toResponse);
+    }
 }

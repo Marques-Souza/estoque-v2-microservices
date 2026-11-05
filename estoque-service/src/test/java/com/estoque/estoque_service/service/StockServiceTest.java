@@ -225,4 +225,18 @@ public class StockServiceTest {
         assertEquals(1, result.getTotalElements());
         verify(stockMovementRepository).findByProductId(productId, pageable);
     }
+
+    @Test
+    void shouldReturnAllStocksWithPagination() {
+        PageRequest pageable = PageRequest.of(0, 10);
+        Page<Stock> stocks = new PageImpl<>(List.of(stock), pageable, 1);
+        when(stockRepository.findAll(pageable)).thenReturn(stocks);
+        when(stockMapper.toResponse(stock)).thenReturn(stockResponseDto);
+
+        Page<StockResponseDto> result = stockService.findAll(pageable);
+
+        assertEquals(List.of(stockResponseDto), result.getContent());
+        assertEquals(1, result.getTotalElements());
+        verify(stockRepository).findAll(pageable);
+    }
 }
