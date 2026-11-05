@@ -13,6 +13,8 @@ import com.estoque.estoque_service.model.StockMovement;
 import com.estoque.estoque_service.repository.StockMovementRepository;
 import com.estoque.estoque_service.repository.StockRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,5 +66,11 @@ public class StockService {
         Stock stock = stockRepository.findByProductId(productId)
                 .orElseThrow(() -> new StockNotFoundException("Stock not found."));
         return stockMapper.toResponse(stock);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<StockMovementResponseDto> findAll(UUID productId, Pageable pageable){
+        return stockMovementRepository.findByProductId(productId, pageable)
+                .map(stockMapper::toResponse);
     }
 }

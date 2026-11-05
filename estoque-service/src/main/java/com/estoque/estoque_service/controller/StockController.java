@@ -6,6 +6,10 @@ import com.estoque.estoque_service.dto.StockResponseDto;
 import com.estoque.estoque_service.service.StockService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +35,16 @@ public class StockController {
             @PathVariable UUID productId){
         StockResponseDto response = stockService.findByProductId(productId);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{productId}/movements")
+    public ResponseEntity<Page<StockMovementResponseDto>> findAll(
+            @PathVariable UUID productId,
+            @PageableDefault(page = 0, size = 10, sort = "createdAt",
+            direction = Sort.Direction.DESC)Pageable pageable){
+        Page<StockMovementResponseDto> response = stockService.findAll(productId, pageable);
+        return  ResponseEntity.ok(response);
+
     }
 
 }
