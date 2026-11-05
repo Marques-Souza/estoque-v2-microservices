@@ -12,7 +12,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(InsufficientStockException.class)
+    @ExceptionHandler(InvalidStockMovementException.class)
     public ProblemDetail handlerInvalidMovement(InvalidStockMovementException ex){
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST, ex.getMessage());
@@ -28,6 +28,7 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handlerValidation(MethodArgumentNotValidException ex){
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(

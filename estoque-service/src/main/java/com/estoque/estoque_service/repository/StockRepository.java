@@ -12,7 +12,6 @@ import java.util.UUID;
 public interface StockRepository extends JpaRepository<Stock, UUID> {
     Optional<Stock> findByProductId(UUID productId);
 
-    Page<Stock> findByQuantityLessThanEqualMinimumStock(Pageable pageable);
 
     @Query("""
         SELECT s

@@ -37,7 +37,7 @@ public class SupplierController {
 
     @GetMapping
     public ResponseEntity<Page<SupplierResponseDto>> findAll(
-            @RequestHeader(value = "search", required = false) String search,
+            @RequestParam(value = "search", required = false) String search,
             @PageableDefault(page = 0, size = 10, sort = "name") Pageable pageable){
         Page<SupplierResponseDto> response = supplierService.findAll(search, pageable);
         return ResponseEntity.ok(response);

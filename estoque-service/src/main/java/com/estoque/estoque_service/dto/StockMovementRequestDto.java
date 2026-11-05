@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public record StockMovementRequestDto(
 
-        @NotBlank(message = "Product id is required")
+        @NotNull(message = "Product id is required")
         UUID productId,
 
         @NotNull(message = "Quantity is required")
