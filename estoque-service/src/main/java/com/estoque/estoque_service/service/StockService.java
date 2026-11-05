@@ -1,10 +1,22 @@
 package com.estoque.estoque_service.service;
 
+import com.estoque.estoque_service.dto.StockMovementRequestDto;
+import com.estoque.estoque_service.dto.StockMovementResponseDto;
+import com.estoque.estoque_service.dto.StockResponseDto;
+import com.estoque.estoque_service.enums.MovementType;
+import com.estoque.estoque_service.exception.InsufficientStockException;
+import com.estoque.estoque_service.exception.InvalidStockMovementException;
+import com.estoque.estoque_service.exception.StockNotFoundException;
 import com.estoque.estoque_service.mapper.StockMapper;
+import com.estoque.estoque_service.model.Stock;
+import com.estoque.estoque_service.model.StockMovement;
 import com.estoque.estoque_service.repository.StockMovementRepository;
 import com.estoque.estoque_service.repository.StockRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -13,4 +25,44 @@ public class StockService {
     private final StockRepository stockRepository;
     private final StockMovementRepository stockMovementRepository;
     private final StockMapper stockMapper;
+
+    @Transactional
+    public StockMovementResponseDto create(
+            StockMovementRequestDto dto){
+            if (dto.type() == null){
+                throw new InvalidStockMovementException("Movement type is required");
+            }
+            Stock stock = stockRepository.findByProductId(dto.productId())
+                    .orElse(null);
+
+            if (stock == null){
+                if (dto.type() == MovementType.EXIT){
+                    throw new InsufficientStockException("Cannot create an exit movement for a product with no stock");
+                }
+                stock = new Stock();
+                stock.setProductId(dto.productId());
+            }
+
+            if (dto.type() == MovementType.ENTRY){
+                stock.setQuantity(stock.getQuantity() + dto.quantity());
+            }else{
+                if (stock.getQuantity() < dto.quantity()){
+                    throw new InsufficientStockException("Insufficient stock");
+                }
+                stock.setQuantity(stock.getQuantity() - dto.quantity());
+            }
+
+            stockRepository.save(stock);
+            StockMovement movement = stockMapper.toEntity(dto);
+            StockMovement saved = stockMovementRepository.save(movement);
+
+            return stockMapper.toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public StockResponseDto findByProductId(UUID productId){
+        Stock stock = stockRepository.findByProductId(productId)
+                .orElseThrow(() -> new StockNotFoundException("Stock not found."));
+        return stockMapper.toResponse(stock);
+    }
 }

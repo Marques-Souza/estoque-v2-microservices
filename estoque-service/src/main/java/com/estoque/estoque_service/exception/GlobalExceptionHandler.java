@@ -40,4 +40,12 @@ public class GlobalExceptionHandler {
         problem.setProperty("errors", errors);
         return problem;
     }
+
+    @ExceptionHandler(StockNotFoundException.class)
+    public ProblemDetail handlerStockNotFound(StockNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Stock not found");
+        return problem;
+    }
 }

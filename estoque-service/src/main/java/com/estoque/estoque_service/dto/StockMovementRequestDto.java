@@ -11,6 +11,9 @@ public record StockMovementRequestDto(
         @NotNull(message = "Product id is required")
         UUID productId,
 
+        @NotNull(message = "User id is required")
+        UUID userId,
+
         @NotNull(message = "Movement type is required")
         MovementType type,
 
