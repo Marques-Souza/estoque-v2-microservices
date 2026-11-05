@@ -1,5 +1,6 @@
 package com.estoque.estoque_service.service;
 
+import com.estoque.estoque_service.dto.MinimumStockRequestDto;
 import com.estoque.estoque_service.dto.StockMovementRequestDto;
 import com.estoque.estoque_service.dto.StockMovementResponseDto;
 import com.estoque.estoque_service.dto.StockResponseDto;
@@ -72,5 +73,15 @@ public class StockService {
     public Page<StockMovementResponseDto> findAll(UUID productId, Pageable pageable){
         return stockMovementRepository.findByProductId(productId, pageable)
                 .map(stockMapper::toResponse);
+    }
+
+    @Transactional
+    public StockResponseDto updateMinimumStock(UUID productId, MinimumStockRequestDto dto){
+        Stock stock = stockRepository.findByProductId(productId)
+                .orElseThrow(() -> new StockNotFoundException("Stock not found."));
+        stock.setMinimumStock(dto.minimumStock());
+        Stock saved = stockRepository.save(stock);
+
+        return stockMapper.toResponse(saved);
     }
 }

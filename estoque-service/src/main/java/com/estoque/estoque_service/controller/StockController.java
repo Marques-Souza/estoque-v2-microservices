@@ -1,5 +1,6 @@
 package com.estoque.estoque_service.controller;
 
+import com.estoque.estoque_service.dto.MinimumStockRequestDto;
 import com.estoque.estoque_service.dto.StockMovementRequestDto;
 import com.estoque.estoque_service.dto.StockMovementResponseDto;
 import com.estoque.estoque_service.dto.StockResponseDto;
@@ -45,6 +46,14 @@ public class StockController {
         Page<StockMovementResponseDto> response = stockService.findAll(productId, pageable);
         return  ResponseEntity.ok(response);
 
+    }
+
+    @PatchMapping("/{productId}/minimum-stock")
+    public ResponseEntity<StockResponseDto> updateMinimum(
+            @PathVariable UUID productId,
+            @Valid @RequestBody MinimumStockRequestDto dto){
+        StockResponseDto response = stockService.updateMinimumStock(productId, dto);
+        return ResponseEntity.ok(response);
     }
 
 }
