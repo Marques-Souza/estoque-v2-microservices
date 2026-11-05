@@ -1,4 +1,4 @@
-package com.estoque.cadastro_service.model;
+package com.estoque.estoque_service.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;

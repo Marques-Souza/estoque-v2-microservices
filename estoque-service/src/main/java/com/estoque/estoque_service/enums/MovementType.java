@@ -1,4 +1,4 @@
-package com.estoque.cadastro_service.enums;
+package com.estoque.estoque_service.enums;
 
 public enum MovementType {
     ENTRY,

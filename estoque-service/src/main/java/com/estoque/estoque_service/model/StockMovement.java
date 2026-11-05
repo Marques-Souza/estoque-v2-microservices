@@ -1,6 +1,7 @@
-package com.estoque.cadastro_service.model;
+package com.estoque.estoque_service.model;
 
-import com.estoque.cadastro_service.enums.MovementType;
+
+import com.estoque.estoque_service.enums.MovementType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
