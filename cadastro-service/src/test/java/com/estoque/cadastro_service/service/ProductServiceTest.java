@@ -5,6 +5,8 @@ import com.estoque.cadastro_service.dto.ProductRequestDto;
 import com.estoque.cadastro_service.dto.ProductRequestUpdateDto;
 import com.estoque.cadastro_service.dto.ProductResponseDto;
 import com.estoque.cadastro_service.dto.summary.CategorySummaryDto;
+import com.estoque.cadastro_service.event.ProductChangedEvent;
+import com.estoque.cadastro_service.event.ProductEventPublisher;
 import com.estoque.cadastro_service.exception.CategoryInactiveException;
 import com.estoque.cadastro_service.exception.CategoryNotFoundException;
 import com.estoque.cadastro_service.exception.ProductAlreadyExistsException;
@@ -51,6 +53,9 @@ public class ProductServiceTest {
 
     @Mock
     private ImageService imageService;
+
+    @Mock
+    private ProductEventPublisher productEventPublisher;
 
     @InjectMocks
     private ProductService productService;
@@ -155,6 +160,9 @@ public class ProductServiceTest {
         assertEquals(image.url(), product.getImageUrl());
         assertEquals(image.publicId(), product.getImagePublicId());
         verify(productRepository).save(product);
+        verify(productEventPublisher).publish(
+                new ProductChangedEvent(id, product.getName(), product.isActive())
+        );
     }
 
     // ---------- FIND BY ID ----------
@@ -284,6 +292,9 @@ public class ProductServiceTest {
         assertEquals(responseDto, result);
         verify(productMapper).updateEntity(updateDto, product);
         verify(productRepository).saveAndFlush(product);
+        verify(productEventPublisher).publish(
+                new ProductChangedEvent(id, product.getName(), product.isActive())
+        );
         verify(imageService, never()).store(any(), anyString());
         verify(imageService, never()).delete(anyString());
     }
@@ -330,11 +341,15 @@ public class ProductServiceTest {
     @Test
     void shouldSoftDeleteProductWhenIdExists() {
         when(productRepository.findById(id)).thenReturn(Optional.of(product));
+        when(productRepository.save(product)).thenReturn(product);
 
         productService.delete(id);
 
         assertFalse(product.isActive());
         verify(productRepository).save(product);
+        verify(productEventPublisher).publish(
+                new ProductChangedEvent(id, product.getName(), false)
+        );
     }
 
     @Test
@@ -359,6 +374,9 @@ public class ProductServiceTest {
         assertEquals(responseDto, result);
         assertTrue(product.isActive());
         verify(productRepository).save(product);
+        verify(productEventPublisher).publish(
+                new ProductChangedEvent(id, product.getName(), true)
+        );
         verify(productMapper).toResponse(product);
     }
 

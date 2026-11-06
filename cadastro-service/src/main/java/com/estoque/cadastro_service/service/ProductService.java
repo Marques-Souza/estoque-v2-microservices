@@ -4,6 +4,8 @@ import com.estoque.cadastro_service.dto.ImageUploadResult;
 import com.estoque.cadastro_service.dto.ProductRequestDto;
 import com.estoque.cadastro_service.dto.ProductRequestUpdateDto;
 import com.estoque.cadastro_service.dto.ProductResponseDto;
+import com.estoque.cadastro_service.event.ProductChangedEvent;
+import com.estoque.cadastro_service.event.ProductEventPublisher;
 import com.estoque.cadastro_service.exception.CategoryInactiveException;
 import com.estoque.cadastro_service.exception.CategoryNotFoundException;
 import com.estoque.cadastro_service.exception.ProductAlreadyExistsException;
@@ -30,6 +32,7 @@ public class ProductService {
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
     private final ImageService imageService;
+    private final ProductEventPublisher productEventPublisher;
 
     @Transactional
     public ProductResponseDto create(ProductRequestDto dto, MultipartFile file){
@@ -46,6 +49,9 @@ public class ProductService {
         product.setImagePublicId(image.publicId());
 
         Product saved = productRepository.save(product);
+        productEventPublisher.publish(
+                new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
+        );
         return productMapper.toResponse(saved);
     }
 
@@ -102,6 +108,9 @@ public class ProductService {
             imageService.delete(oldImagePublicId);
         }
 
+        productEventPublisher.publish(
+                new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
+        );
         return productMapper.toResponse(saved);
     }
 
@@ -111,7 +120,10 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found."));
         product.setActive(false);
-        productRepository.save(product);
+        Product saved = productRepository.save(product);
+        productEventPublisher.publish(
+                new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
+        );
     }
 
     @Transactional
@@ -123,6 +135,9 @@ public class ProductService {
         }
         product.setActive(true);
         Product saved = productRepository.save(product);
+        productEventPublisher.publish(
+                new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
+        );
         return productMapper.toResponse(saved);
     }
 
