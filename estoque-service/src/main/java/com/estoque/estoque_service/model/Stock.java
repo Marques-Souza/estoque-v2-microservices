@@ -26,4 +26,7 @@ public class Stock {
 
     @Column(name = "minimum_stock", nullable = false)
     private Integer minimumStock = 0;
+
+    @Version
+    private Long version;
 }
