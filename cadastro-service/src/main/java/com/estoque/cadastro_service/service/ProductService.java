@@ -16,6 +16,7 @@ import com.estoque.cadastro_service.model.Product;
 import com.estoque.cadastro_service.repository.CategoryRepository;
 import com.estoque.cadastro_service.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -32,7 +33,7 @@ public class ProductService {
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
     private final ImageService imageService;
-    private final ProductEventPublisher productEventPublisher;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public ProductResponseDto create(ProductRequestDto dto, MultipartFile file){
@@ -49,7 +50,7 @@ public class ProductService {
         product.setImagePublicId(image.publicId());
 
         Product saved = productRepository.save(product);
-        productEventPublisher.publish(
+        eventPublisher.publishEvent(
                 new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
         );
         return productMapper.toResponse(saved);
@@ -108,7 +109,7 @@ public class ProductService {
             imageService.delete(oldImagePublicId);
         }
 
-        productEventPublisher.publish(
+        eventPublisher.publishEvent(
                 new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
         );
         return productMapper.toResponse(saved);
@@ -121,7 +122,7 @@ public class ProductService {
                 .orElseThrow(() -> new ProductNotFoundException("Product not found."));
         product.setActive(false);
         Product saved = productRepository.save(product);
-        productEventPublisher.publish(
+        eventPublisher.publishEvent(
                 new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
         );
     }
@@ -135,10 +136,30 @@ public class ProductService {
         }
         product.setActive(true);
         Product saved = productRepository.save(product);
-        productEventPublisher.publish(
+        eventPublisher.publishEvent(
                 new ProductChangedEvent(saved.getId(), saved.getName(), saved.isActive())
         );
         return productMapper.toResponse(saved);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

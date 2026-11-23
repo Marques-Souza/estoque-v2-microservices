@@ -99,4 +99,5 @@ public class CategoryService {
         Category saved = categoryRepository.save(category);
         return categoryMapper.toResponse(saved);
     }
+
 }

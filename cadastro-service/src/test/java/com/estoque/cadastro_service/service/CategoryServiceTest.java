@@ -197,13 +197,14 @@ public class CategoryServiceTest {
     void shouldUpdateCategoryWithoutReplacingImageWhenFileIsMissing() {
         when(categoryRepository.findById(id)).thenReturn(Optional.of(category));
         when(categoryRepository.existsByNameAndIdNot(updateDto.name(), id)).thenReturn(false);
-        when(categoryRepository.save(category)).thenReturn(category);
+        when(categoryRepository.saveAndFlush(category)).thenReturn(category);
         when(categoryMapper.toResponse(category)).thenReturn(responseDto);
 
         CategoryResponseDto result = categoryService.update(id, updateDto, null);
 
         assertEquals(responseDto, result);
         verify(categoryMapper).updateEntity(updateDto, category);
+        verify(categoryRepository).saveAndFlush(category);
         verify(imageService, never()).store(any(), anyString());
         verify(imageService, never()).delete(anyString());
     }
@@ -217,13 +218,14 @@ public class CategoryServiceTest {
         when(categoryRepository.findById(id)).thenReturn(Optional.of(category));
         when(categoryRepository.existsByNameAndIdNot(updateDto.name(), id)).thenReturn(false);
         when(imageService.store(file, "categories")).thenReturn(image);
-        when(categoryRepository.save(category)).thenReturn(category);
+        when(categoryRepository.saveAndFlush(category)).thenReturn(category);
         when(categoryMapper.toResponse(category)).thenReturn(responseDto);
 
         categoryService.update(id, updateDto, file);
 
         assertEquals(image.url(), category.getImageUrl());
         assertEquals(image.publicId(), category.getImagePublicId());
+        verify(categoryRepository).saveAndFlush(category);
         verify(imageService).delete("categories/category");
     }
 

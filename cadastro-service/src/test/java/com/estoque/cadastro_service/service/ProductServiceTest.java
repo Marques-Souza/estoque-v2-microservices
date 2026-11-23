@@ -6,7 +6,6 @@ import com.estoque.cadastro_service.dto.ProductRequestUpdateDto;
 import com.estoque.cadastro_service.dto.ProductResponseDto;
 import com.estoque.cadastro_service.dto.summary.CategorySummaryDto;
 import com.estoque.cadastro_service.event.ProductChangedEvent;
-import com.estoque.cadastro_service.event.ProductEventPublisher;
 import com.estoque.cadastro_service.exception.CategoryInactiveException;
 import com.estoque.cadastro_service.exception.CategoryNotFoundException;
 import com.estoque.cadastro_service.exception.ProductAlreadyExistsException;
@@ -19,6 +18,7 @@ import com.estoque.cadastro_service.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -55,7 +55,7 @@ public class ProductServiceTest {
     private ImageService imageService;
 
     @Mock
-    private ProductEventPublisher productEventPublisher;
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private ProductService productService;
@@ -160,7 +160,7 @@ public class ProductServiceTest {
         assertEquals(image.url(), product.getImageUrl());
         assertEquals(image.publicId(), product.getImagePublicId());
         verify(productRepository).save(product);
-        verify(productEventPublisher).publish(
+        verify(eventPublisher).publishEvent(
                 new ProductChangedEvent(id, product.getName(), product.isActive())
         );
     }
@@ -292,7 +292,7 @@ public class ProductServiceTest {
         assertEquals(responseDto, result);
         verify(productMapper).updateEntity(updateDto, product);
         verify(productRepository).saveAndFlush(product);
-        verify(productEventPublisher).publish(
+        verify(eventPublisher).publishEvent(
                 new ProductChangedEvent(id, product.getName(), product.isActive())
         );
         verify(imageService, never()).store(any(), anyString());
@@ -347,7 +347,7 @@ public class ProductServiceTest {
 
         assertFalse(product.isActive());
         verify(productRepository).save(product);
-        verify(productEventPublisher).publish(
+        verify(eventPublisher).publishEvent(
                 new ProductChangedEvent(id, product.getName(), false)
         );
     }
@@ -374,7 +374,7 @@ public class ProductServiceTest {
         assertEquals(responseDto, result);
         assertTrue(product.isActive());
         verify(productRepository).save(product);
-        verify(productEventPublisher).publish(
+        verify(eventPublisher).publishEvent(
                 new ProductChangedEvent(id, product.getName(), true)
         );
         verify(productMapper).toResponse(product);
