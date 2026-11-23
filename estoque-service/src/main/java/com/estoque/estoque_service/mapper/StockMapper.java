@@ -13,6 +13,7 @@ public interface StockMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "userId", ignore = true)
     StockMovement toEntity(StockMovementRequestDto dto);
 
     StockResponseDto toResponse(Stock stock);

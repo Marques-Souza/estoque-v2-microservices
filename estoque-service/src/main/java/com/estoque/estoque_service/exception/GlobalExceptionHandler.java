@@ -1,5 +1,6 @@
 package com.estoque.estoque_service.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -55,6 +56,22 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, "Stock was updated by another request. Try again.");
         problem.setTitle("Stock update conflict");
+        return problem;
+    }
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ProblemDetail handlerProductNotFound(ProductNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Product not found");
+        return problem;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handlerDataIntegrity(DataIntegrityViolationException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "Conflicting update. Try again.");
+        problem.setTitle("Data conflict");
         return problem;
     }
 }

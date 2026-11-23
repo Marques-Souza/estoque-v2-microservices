@@ -26,8 +26,9 @@ public class StockController {
 
     @PostMapping("movements")
     public ResponseEntity<StockMovementResponseDto> create(
+            @RequestHeader("X-User-Id") UUID userId,
             @Valid @RequestBody StockMovementRequestDto dto){
-        StockMovementResponseDto response = stockService.create(dto);
+        StockMovementResponseDto response = stockService.create(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

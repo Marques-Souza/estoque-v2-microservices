@@ -7,10 +7,13 @@ import com.estoque.estoque_service.dto.MinimumStockRequestDto;
 import com.estoque.estoque_service.enums.MovementType;
 import com.estoque.estoque_service.exception.InsufficientStockException;
 import com.estoque.estoque_service.exception.InvalidStockMovementException;
+import com.estoque.estoque_service.exception.ProductNotFoundException;
 import com.estoque.estoque_service.exception.StockNotFoundException;
 import com.estoque.estoque_service.mapper.StockMapper;
+import com.estoque.estoque_service.model.Product;
 import com.estoque.estoque_service.model.Stock;
 import com.estoque.estoque_service.model.StockMovement;
+import com.estoque.estoque_service.repository.ProductRepository;
 import com.estoque.estoque_service.repository.StockMovementRepository;
 import com.estoque.estoque_service.repository.StockRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +43,9 @@ public class StockServiceTest {
     private StockRepository stockRepository;
 
     @Mock
+    private ProductRepository productRepository;
+
+    @Mock
     private StockMovementRepository stockMovementRepository;
 
     @Mock
@@ -50,6 +56,7 @@ public class StockServiceTest {
 
     private UUID productId;
     private UUID userId;
+    private Product product;
     private Stock stock;
     private StockMovement movement;
     private StockMovementResponseDto movementResponseDto;
@@ -59,6 +66,11 @@ public class StockServiceTest {
     void setUp() {
         productId = UUID.randomUUID();
         userId = UUID.randomUUID();
+
+        product = new Product();
+        product.setProductId(productId);
+        product.setName("Caneta");
+        product.setActive(true);
 
         stock = new Stock();
         stock.setId(UUID.randomUUID());
@@ -96,19 +108,22 @@ public class StockServiceTest {
     @Test
     void shouldCreateStockAndMovementWhenFirstEntryIsRegistered() {
         StockMovementRequestDto requestDto = new StockMovementRequestDto(
-                productId, userId, MovementType.ENTRY, 5);
+                productId, MovementType.ENTRY, 5);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         when(stockRepository.findByProductId(productId)).thenReturn(Optional.empty());
         when(stockRepository.save(any(Stock.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(stockMapper.toEntity(requestDto)).thenReturn(movement);
         when(stockMovementRepository.save(movement)).thenReturn(movement);
         when(stockMapper.toResponse(movement)).thenReturn(movementResponseDto);
 
-        StockMovementResponseDto result = stockService.create(requestDto);
+        movement.setUserId(null);
+        StockMovementResponseDto result = stockService.create(requestDto, userId);
 
         ArgumentCaptor<Stock> stockCaptor = ArgumentCaptor.forClass(Stock.class);
         verify(stockRepository).save(stockCaptor.capture());
         assertEquals(productId, stockCaptor.getValue().getProductId());
         assertEquals(5, stockCaptor.getValue().getQuantity());
+        assertEquals(userId, movement.getUserId());
         assertEquals(movementResponseDto, result);
         verify(stockMovementRepository).save(movement);
     }
@@ -116,14 +131,15 @@ public class StockServiceTest {
     @Test
     void shouldIncreaseStockWhenEntryIsRegistered() {
         StockMovementRequestDto requestDto = new StockMovementRequestDto(
-                productId, userId, MovementType.ENTRY, 5);
+                productId, MovementType.ENTRY, 5);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         when(stockRepository.findByProductId(productId)).thenReturn(Optional.of(stock));
         when(stockRepository.save(stock)).thenReturn(stock);
         when(stockMapper.toEntity(requestDto)).thenReturn(movement);
         when(stockMovementRepository.save(movement)).thenReturn(movement);
         when(stockMapper.toResponse(movement)).thenReturn(movementResponseDto);
 
-        stockService.create(requestDto);
+        stockService.create(requestDto, userId);
 
         assertEquals(15, stock.getQuantity());
         verify(stockRepository).save(stock);
@@ -133,7 +149,7 @@ public class StockServiceTest {
     @Test
     void shouldDecreaseStockWhenExitIsRegistered() {
         StockMovementRequestDto requestDto = new StockMovementRequestDto(
-                productId, userId, MovementType.EXIT, 5);
+                productId, MovementType.EXIT, 5);
         movement.setType(MovementType.EXIT);
         StockMovementResponseDto exitResponseDto = new StockMovementResponseDto(
                 movement.getId(),
@@ -143,13 +159,14 @@ public class StockServiceTest {
                 userId,
                 movement.getCreatedAt()
         );
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         when(stockRepository.findByProductId(productId)).thenReturn(Optional.of(stock));
         when(stockRepository.save(stock)).thenReturn(stock);
         when(stockMapper.toEntity(requestDto)).thenReturn(movement);
         when(stockMovementRepository.save(movement)).thenReturn(movement);
         when(stockMapper.toResponse(movement)).thenReturn(exitResponseDto);
 
-        StockMovementResponseDto result = stockService.create(requestDto);
+        StockMovementResponseDto result = stockService.create(requestDto, userId);
 
         assertEquals(5, stock.getQuantity());
         assertEquals(MovementType.EXIT, result.type());
@@ -160,10 +177,11 @@ public class StockServiceTest {
     @Test
     void shouldThrowWhenExitExceedsAvailableStock() {
         StockMovementRequestDto requestDto = new StockMovementRequestDto(
-                productId, userId, MovementType.EXIT, 15);
+                productId, MovementType.EXIT, 15);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         when(stockRepository.findByProductId(productId)).thenReturn(Optional.of(stock));
 
-        assertThrows(InsufficientStockException.class, () -> stockService.create(requestDto));
+        assertThrows(InsufficientStockException.class, () -> stockService.create(requestDto, userId));
 
         verify(stockRepository, never()).save(any());
         verify(stockMovementRepository, never()).save(any());
@@ -172,10 +190,36 @@ public class StockServiceTest {
     @Test
     void shouldThrowWhenExitIsRegisteredWithoutStock() {
         StockMovementRequestDto requestDto = new StockMovementRequestDto(
-                productId, userId, MovementType.EXIT, 1);
+                productId, MovementType.EXIT, 1);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         when(stockRepository.findByProductId(productId)).thenReturn(Optional.empty());
 
-        assertThrows(InsufficientStockException.class, () -> stockService.create(requestDto));
+        assertThrows(InsufficientStockException.class, () -> stockService.create(requestDto, userId));
+
+        verify(stockRepository, never()).save(any());
+        verify(stockMovementRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenProductDoesNotExist() {
+        StockMovementRequestDto requestDto = new StockMovementRequestDto(
+                productId, MovementType.ENTRY, 1);
+        when(productRepository.findById(productId)).thenReturn(Optional.empty());
+
+        assertThrows(ProductNotFoundException.class, () -> stockService.create(requestDto, userId));
+
+        verify(stockRepository, never()).save(any());
+        verify(stockMovementRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenProductIsInactive() {
+        StockMovementRequestDto requestDto = new StockMovementRequestDto(
+                productId, MovementType.ENTRY, 1);
+        product.setActive(false);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+
+        assertThrows(InvalidStockMovementException.class, () -> stockService.create(requestDto, userId));
 
         verify(stockRepository, never()).save(any());
         verify(stockMovementRepository, never()).save(any());
@@ -184,9 +228,9 @@ public class StockServiceTest {
     @Test
     void shouldThrowWhenMovementTypeIsMissing() {
         StockMovementRequestDto requestDto = new StockMovementRequestDto(
-                productId, userId, null, 1);
+                productId, null, 1);
 
-        assertThrows(InvalidStockMovementException.class, () -> stockService.create(requestDto));
+        assertThrows(InvalidStockMovementException.class, () -> stockService.create(requestDto, userId));
 
         verify(stockRepository, never()).findByProductId(any());
         verify(stockMovementRepository, never()).save(any());
