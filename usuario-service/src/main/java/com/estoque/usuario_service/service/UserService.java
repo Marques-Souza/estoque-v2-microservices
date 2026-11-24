@@ -1,0 +1,38 @@
+package com.estoque.usuario_service.service;
+
+
+import com.estoque.usuario_service.dto.UserRequestDto;
+import com.estoque.usuario_service.dto.UserResponseDto;
+import com.estoque.usuario_service.exception.UserAlreadyExistsException;
+import com.estoque.usuario_service.mapper.UserMapper;
+import com.estoque.usuario_service.model.User;
+import com.estoque.usuario_service.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional
+    public UserResponseDto create(UserRequestDto dto){
+        String email = dto.email().trim().toLowerCase();
+
+        if (userRepository.existsByEmail(email)){
+            throw new UserAlreadyExistsException("Email already registered.");
+        }
+
+        User user = userMapper.toEntity(dto);
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(dto.password()));
+
+        User saved = userRepository.save(user);
+        return userMapper.toResponse(saved);
+    }
+}
