@@ -22,6 +22,18 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - estoque-data:/var/lib/postgresql/data
+  postgres-usuario:
+    image: postgres:17
+    container_name: postgres-usuario
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_DB: usuario_db
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - usuario-data:/var/lib/postgresql/data
+
   kafka:
     image: apache/kafka:4.1.0
     container_name: kafka
@@ -44,5 +56,6 @@ services:
 volumes:
   cadastro-data:
   estoque-data:
+  usuario-data:
     
 
