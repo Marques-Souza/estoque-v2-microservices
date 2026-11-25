@@ -41,4 +41,12 @@ public class GlobalExceptionHandler {
         problem.setTitle("Data conflict");
         return problem;
     }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handlerInvalidCredentials(InvalidCredentialsException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problem.setTitle("Invalid credentials");
+        return problem;
+    }
 }
