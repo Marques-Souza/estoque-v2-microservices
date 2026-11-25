@@ -8,7 +8,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 		"spring.datasource.username=sa",
 		"spring.datasource.password=",
 		"spring.jpa.hibernate.ddl-auto=create-drop",
-		"spring.kafka.listener.auto-startup=false"
+		"spring.kafka.listener.auto-startup=false",
+		"app.jwt.secret=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 })
 class EstoqueServiceApplicationTests {
 
