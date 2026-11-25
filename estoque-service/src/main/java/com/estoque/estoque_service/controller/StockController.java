@@ -13,6 +13,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -26,10 +28,11 @@ public class StockController {
 
     @PostMapping("movements")
     public ResponseEntity<StockMovementResponseDto> create(
-            @RequestHeader("X-User-Id") UUID userId,
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody StockMovementRequestDto dto){
-        StockMovementResponseDto response = stockService.create(dto, userId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        UUID userId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(stockService.create(dto, userId));
     }
 
     @GetMapping("/{productId}")
