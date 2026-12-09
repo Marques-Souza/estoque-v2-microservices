@@ -28,6 +28,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/stocks/reports/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,"/stocks/**").hasAnyRole("ADMIN", "ATTENDANT")
                         .requestMatchers(HttpMethod.POST, "/stocks/movements").hasAnyRole("ADMIN", "ATTENDANT")
                         .requestMatchers(HttpMethod.PATCH, "/stocks/**").hasRole("ADMIN")
