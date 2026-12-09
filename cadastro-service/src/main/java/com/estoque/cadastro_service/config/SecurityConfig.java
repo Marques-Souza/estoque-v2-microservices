@@ -36,14 +36,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtDecoder jwtDecoder(@Value("${app.jwt.secre}")String secret){
+    public JwtDecoder jwtDecoder(@Value("${app.jwt.secret}")String secret){
         SecretKey key = new SecretKeySpec(Base64.getDecoder().decode(secret), "HmacSHA256");
         return NimbusJwtDecoder.withSecretKey(key)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
     }
 
-    @Bean
+
     private JwtAuthenticationConverter jwtAuthenticationConverter(){
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName("role");
