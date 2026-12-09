@@ -22,6 +22,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 @Service
@@ -108,6 +111,20 @@ public class StockService {
     @Transactional(readOnly = true)
     public Page<StockResponseDto> findAll(Pageable pageable) {
         return stockRepository.findAll(pageable)
+                .map(stockMapper::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<StockMovementResponseDto> searchMovements(
+            UUID productId, MovementType type, UUID userId, LocalDate from, LocalDate to, Pageable pageable){
+        if (from != null && to != null && from.isAfter(to)){
+            throw new InvalidStockMovementException("Start date must not be after end date.");
+        }
+        LocalDateTime start = from != null ? from.atStartOfDay() : null;
+        LocalDateTime end = to != null ? to.atTime(LocalTime.MAX) : null;
+
+        return stockMovementRepository
+                .search(productId, type, userId, start, end, pageable)
                 .map(stockMapper::toResponse);
     }
 }
