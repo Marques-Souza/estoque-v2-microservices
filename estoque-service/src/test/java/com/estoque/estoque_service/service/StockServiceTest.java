@@ -27,13 +27,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -329,4 +330,45 @@ public class StockServiceTest {
 
         verify(stockRepository, never()).save(any());
     }
+
+    @Test
+    void shouldConvertDatesToStartAndEndOfDay() {
+        UUID productId = UUID.randomUUID();
+        PageRequest pageable = PageRequest.of(0, 20);
+        LocalDateTime start = LocalDate.of(2026, 12, 1).atStartOfDay();
+        LocalDateTime end = LocalDate.of(2026, 12, 31).atTime(LocalTime.MAX);
+
+        StockMovement movement = new StockMovement();
+        StockMovementResponseDto response = new StockMovementResponseDto(
+                movement.getId(),
+                productId,
+                MovementType.EXIT,
+                5,
+                userId,
+                movement.getCreatedAt()
+        );
+
+        when(stockMovementRepository.search(productId, MovementType.EXIT, null, start, end, pageable))
+                .thenReturn(new PageImpl<>(List.of(movement), pageable, 1));
+        when(stockMapper.toResponse(movement)).thenReturn(response);
+
+        Page<StockMovementResponseDto> result = stockService.searchMovements(
+                productId, MovementType.EXIT, null,
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), pageable);
+
+        assertEquals(List.of(response), result.getContent());
+    }
+
+    @Test
+    void shouldSearchWithoutFilters() {
+        PageRequest pageable = PageRequest.of(0, 20);
+        when(stockMovementRepository.search(null, null, null, null, null, pageable))
+                .thenReturn(new PageImpl<>(List.of(), pageable, 0));
+
+        Page<StockMovementResponseDto> result =
+                stockService.searchMovements(null, null, null, null, null, pageable);
+
+        assertTrue(result.isEmpty());
+    }
+
 }
