@@ -31,6 +31,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/stocks/reports/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,"/stocks/**").hasAnyRole("ADMIN", "ATTENDANT")
                         .requestMatchers(HttpMethod.POST, "/stocks/movements").hasAnyRole("ADMIN", "ATTENDANT")
+                        .requestMatchers(HttpMethod.GET, "/stocks/reports/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/stocks/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth

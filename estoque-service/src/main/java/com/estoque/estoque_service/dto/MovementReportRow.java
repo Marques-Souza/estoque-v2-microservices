@@ -10,6 +10,6 @@ public record MovementReportRow(
         String productName,
         MovementType type,
         Integer quantity,
-        String userName
+        String userId
 ) {
 }

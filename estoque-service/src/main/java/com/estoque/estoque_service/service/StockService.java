@@ -1,9 +1,6 @@
 package com.estoque.estoque_service.service;
 
-import com.estoque.estoque_service.dto.MinimumStockRequestDto;
-import com.estoque.estoque_service.dto.StockMovementRequestDto;
-import com.estoque.estoque_service.dto.StockMovementResponseDto;
-import com.estoque.estoque_service.dto.StockResponseDto;
+import com.estoque.estoque_service.dto.*;
 import com.estoque.estoque_service.enums.MovementType;
 import com.estoque.estoque_service.exception.InsufficientStockException;
 import com.estoque.estoque_service.exception.InvalidStockMovementException;
@@ -13,19 +10,25 @@ import com.estoque.estoque_service.mapper.StockMapper;
 import com.estoque.estoque_service.model.Product;
 import com.estoque.estoque_service.model.Stock;
 import com.estoque.estoque_service.model.StockMovement;
+import com.estoque.estoque_service.report.MovementPdfGenerator;
 import com.estoque.estoque_service.repository.ProductRepository;
 import com.estoque.estoque_service.repository.StockMovementRepository;
 import com.estoque.estoque_service.repository.StockRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +38,8 @@ public class StockService {
     private final StockMovementRepository stockMovementRepository;
     private final StockMapper stockMapper;
     private final ProductRepository productRepository;
+    private final MovementPdfGenerator movementPdfGenerator;
+    private static final int MAX_REPORT_ROWS = 5000;
 
     @Transactional
     public StockMovementResponseDto create(
@@ -127,4 +132,40 @@ public class StockService {
                 .search(productId, type, userId, start, end, pageable)
                 .map(stockMapper::toResponse);
     }
+
+    public byte[] generateMovementsPdf(UUID productId, MovementType type, UUID userId, LocalDate from, LocalDate to){
+        if (from != null && to != null && from.isAfter(to)){
+            throw new InvalidStockMovementException("Start date must not be after end date.");
+        }
+
+        LocalDateTime start = from != null ? from.atStartOfDay() : null;
+        LocalDateTime end = to != null ? to.atTime(LocalTime.MAX) : null;
+
+        Page<StockMovement> page = stockMovementRepository.search(productId, type, userId, start, end,
+                PageRequest.of(0, MAX_REPORT_ROWS, Sort.by(Sort.Direction.DESC, "createdAt")));
+        if (page.getTotalElements() > MAX_REPORT_ROWS){
+            throw new InvalidStockMovementException("Too many results for a PDF. Narrow the filters (maximum" + MAX_REPORT_ROWS + ").");
+        }
+
+        List<StockMovement> movements = page.getContent();
+
+        Map<UUID, String> names = productRepository
+                .findAllById(movements.stream().map(StockMovement::getProductId).distinct().toList())
+                .stream()
+                .collect(Collectors.toMap(Product::getProductId, Product::getName));
+
+        List<MovementReportRow> rows = movements.stream()
+                .map(m -> new MovementReportRow(
+                        m.getCreatedAt(),
+                        names.getOrDefault(m.getProductId(), "Product not found"),
+                        m.getType(),
+                        m.getQuantity(),
+                        m.getUserId().toString()))
+                .toList();
+        String filters = "Periodo:" + (from != null ? from : "inicio")
+                + " a " + (to != null ? type: "todos");
+        return movementPdfGenerator.generate(rows, filters);
+    }
+
+
 }

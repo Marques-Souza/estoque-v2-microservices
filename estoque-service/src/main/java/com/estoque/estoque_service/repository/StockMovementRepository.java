@@ -22,8 +22,8 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, UU
         WHERE (:productId IS NULL OR m.productId = :productId)
         AND (:type IS NULL OR m.type = :type)
         AND (:userId IS NULL OR m.userId = :userId)
-        AND (:startDate IS NULL OR m.timestamp >= :startDate)
-        AND (:endDate IS NULL OR m.timestamp <= :endDate)
+        AND m.createdAt >= COALESCE(:startDate, m.createdAt)
+        AND m.createdAt <= COALESCE(:endDate, m.createdAt)
 """)
     Page<StockMovement> search(
             @Param("productId")UUID productId,

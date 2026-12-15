@@ -108,7 +108,7 @@ public class MovementPdfGenerator {
         table.addCell(cell("Produto", headerFont, DARK_BLUE, Element.ALIGN_LEFT, 6));
         table.addCell(cell("Tipo", headerFont, DARK_BLUE, Element.ALIGN_CENTER, 6));
         table.addCell(cell("Qtd", headerFont, DARK_BLUE, Element.ALIGN_RIGHT, 6));
-        PdfPCell userHeader = cell("Usuário", headerFont, DARK_BLUE, Element.ALIGN_LEFT, 6);
+        PdfPCell userHeader = cell("ID do usuário", headerFont, DARK_BLUE, Element.ALIGN_LEFT, 6);
         userHeader.setPaddingLeft(18);
         table.addCell(userHeader);
 
@@ -120,11 +120,11 @@ public class MovementPdfGenerator {
 
             table.addCell(bodyCell(m.createdAt().format(DATE_FORMAT), textFont, rowColor, Element.ALIGN_LEFT));
             table.addCell(bodyCell(m.productName().toString(), textFont, rowColor, Element.ALIGN_LEFT));
-            table.addCell(bodyCell(m.type().name(),
+            table.addCell(bodyCell(entry ? "Entrada" : "Saída",
                     font(FontFactory.HELVETICA_BOLD, 9, entry ? GREEN_TEXT : RED_TEXT),
                     entry ? GREEN_BG : RED_BG, Element.ALIGN_CENTER));
             table.addCell(bodyCell(String.valueOf(m.quantity()), textFont, rowColor, Element.ALIGN_RIGHT));
-            PdfPCell userCell = bodyCell(m.userName().toString(), textFont, rowColor, Element.ALIGN_LEFT);
+            PdfPCell userCell = bodyCell(m.userId(), textFont, rowColor, Element.ALIGN_LEFT);
             userCell.setPaddingLeft(18);
             table.addCell(userCell);
         }
