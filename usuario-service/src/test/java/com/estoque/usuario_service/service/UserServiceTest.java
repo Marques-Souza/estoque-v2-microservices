@@ -1,4 +1,65 @@
 package com.estoque.usuario_service.service;
 
+import com.estoque.usuario_service.dto.UserRequestDto;
+import com.estoque.usuario_service.dto.UserResponseDto;
+import com.estoque.usuario_service.enums.Role;
+import com.estoque.usuario_service.exception.UserAlreadyExistsException;
+import com.estoque.usuario_service.mapper.UserMapper;
+import com.estoque.usuario_service.model.User;
+import com.estoque.usuario_service.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
+
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private UserMapper userMapper;
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @InjectMocks
+    private UserService userService;
+
+    @Test
+    void shouldThrowWhenEmailAlreadyExists() {
+        UserRequestDto dto = new UserRequestDto("Admin", "Admin@Estoque.com", "senha1234", Role.ADMIN);
+        when(userRepository.existsByEmail("admin@estoque.com")).thenReturn(true);
+
+        assertThrows(UserAlreadyExistsException.class, () -> userService.create(dto));
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldSaveUserWithEncodedPasswordAndNormalizedEmail() {
+        UserRequestDto dto = new UserRequestDto("Admin", "  Admin@Estoque.com ", "senha1234", Role.ADMIN);
+        User entity = new User();
+        UserResponseDto response = new UserResponseDto(
+                UUID.randomUUID(), "Admin", "admin@estoque.com", Role.ADMIN, true);
+
+        when(userRepository.existsByEmail("admin@estoque.com")).thenReturn(false);
+        when(userMapper.toEntity(dto)).thenReturn(entity);
+        when(passwordEncoder.encode("senha1234")).thenReturn("hash-bcrypt");
+        when(userRepository.save(entity)).thenReturn(entity);
+        when(userMapper.toResponse(entity)).thenReturn(response);
+
+        UserResponseDto result = userService.create(dto);
+
+        assertEquals(response, result);
+        assertEquals("admin@estoque.com", entity.getEmail());
+        assertEquals("hash-bcrypt", entity.getPassword());
+        assertNotEquals("senha1234", entity.getPassword());
+    }
 }
