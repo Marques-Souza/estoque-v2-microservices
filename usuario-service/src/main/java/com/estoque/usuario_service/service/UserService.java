@@ -3,7 +3,9 @@ package com.estoque.usuario_service.service;
 
 import com.estoque.usuario_service.dto.UserRequestDto;
 import com.estoque.usuario_service.dto.UserResponseDto;
+import com.estoque.usuario_service.exception.InvalidUserOperationException;
 import com.estoque.usuario_service.exception.UserAlreadyExistsException;
+import com.estoque.usuario_service.exception.UserNotFoundException;
 import com.estoque.usuario_service.mapper.UserMapper;
 import com.estoque.usuario_service.model.User;
 import com.estoque.usuario_service.repository.UserRepository;
@@ -13,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -41,5 +45,24 @@ public class UserService {
     @Transactional(readOnly = true)
     public Page<UserResponseDto> findAll(Pageable pageable){
         return userRepository.findAll(pageable).map(userMapper::toResponse);
+    }
+
+    @Transactional
+    public UserResponseDto deactivate(UUID id, UUID currentUserId){
+        if (id.equals(currentUserId)){
+            throw new InvalidUserOperationException("You cannot deactivate your own user.");
+        }
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found."));
+        user.setActive(false);
+        return userMapper.toResponse(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserResponseDto reactivate(UUID id){
+        User user = userRepository.findById(id)
+                .orElseThrow(()-> new UserNotFoundException("User not found."));
+        user.setActive(true);
+        return userMapper.toResponse(userRepository.save(user));
     }
 }

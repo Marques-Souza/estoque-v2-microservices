@@ -10,7 +10,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
@@ -30,5 +35,18 @@ public class UserController {
     public ResponseEntity<Page<UserResponseDto>> findAll(
             @PageableDefault(size = 10, sort = "name")Pageable pageable){
         return ResponseEntity.ok(userService.findAll(pageable));
+    }
+
+    @PatchMapping("/{id}/desactivate")
+    public ResponseEntity<UserResponseDto> deactivate(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt){
+        UUID currentUserId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(userService.deactivate(id, currentUserId));
+    }
+
+    @PatchMapping("/{id}/reactivate")
+    public ResponseEntity<UserResponseDto> reactivate(@PathVariable UUID id){
+        return ResponseEntity.ok(userService.reactivate(id));
     }
 }

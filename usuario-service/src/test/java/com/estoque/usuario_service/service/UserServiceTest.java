@@ -3,6 +3,7 @@ package com.estoque.usuario_service.service;
 import com.estoque.usuario_service.dto.UserRequestDto;
 import com.estoque.usuario_service.dto.UserResponseDto;
 import com.estoque.usuario_service.enums.Role;
+import com.estoque.usuario_service.exception.InvalidUserOperationException;
 import com.estoque.usuario_service.exception.UserAlreadyExistsException;
 import com.estoque.usuario_service.mapper.UserMapper;
 import com.estoque.usuario_service.model.User;
@@ -18,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -81,5 +83,28 @@ public class UserServiceTest {
         Page<UserResponseDto> result = userService.findAll(pageable);
 
         assertEquals(List.of(response), result.getContent());
+    }
+
+    @Test
+    void shouldThrowWhenDeactivatingOwnUser() {
+        UUID id = UUID.randomUUID();
+
+        assertThrows(InvalidUserOperationException.class,
+                () -> userService.deactivate(id, id));
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldDeactivateUser() {
+        UUID id = UUID.randomUUID();
+        User user = new User();
+        user.setActive(true);
+        when(userRepository.findById(id)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        userService.deactivate(id, UUID.randomUUID());
+
+        assertFalse(user.isActive());
     }
 }
