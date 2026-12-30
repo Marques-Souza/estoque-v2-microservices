@@ -12,8 +12,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,5 +65,21 @@ public class UserServiceTest {
         assertEquals("admin@estoque.com", entity.getEmail());
         assertEquals("hash-bcrypt", entity.getPassword());
         assertNotEquals("senha1234", entity.getPassword());
+    }
+
+    @Test
+    void shouldReturnUsersPage() {
+        PageRequest pageable = PageRequest.of(0, 10);
+        User user = new User();
+        UserResponseDto response = new UserResponseDto(
+                UUID.randomUUID(), "Admin", "admin@estoque.com", Role.ADMIN, true);
+
+        when(userRepository.findAll(pageable))
+                .thenReturn(new PageImpl<>(List.of(user), pageable, 1));
+        when(userMapper.toResponse(user)).thenReturn(response);
+
+        Page<UserResponseDto> result = userService.findAll(pageable);
+
+        assertEquals(List.of(response), result.getContent());
     }
 }

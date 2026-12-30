@@ -8,6 +8,8 @@ import com.estoque.usuario_service.mapper.UserMapper;
 import com.estoque.usuario_service.model.User;
 import com.estoque.usuario_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,5 +36,10 @@ public class UserService {
 
         User saved = userRepository.save(user);
         return userMapper.toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserResponseDto> findAll(Pageable pageable){
+        return userRepository.findAll(pageable).map(userMapper::toResponse);
     }
 }
